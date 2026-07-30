@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il Respiro — Metodo Mike Maric</title>
+<style>
+  :root{
+    --bg:#f0ede6; --card:#ffffff; --ink:#22201b; --ink2:#5c5648; --ink3:#8a8272;
+    --line:#ddd6c9; --accent:#5b8ba0;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
+  .wrap{max-width:900px;margin:0 auto;padding:40px 20px 80px;}
+  header{text-align:center;padding:20px 0 32px;border-bottom:2px solid var(--line);margin-bottom:28px;}
+  .eyebrow{font-size:12px;font-weight:600;letter-spacing:1.5px;color:var(--ink3);text-transform:uppercase;}
+  h1{font-size:36px;margin:8px 0 6px;font-weight:600;}
+  .sub{font-size:14px;color:var(--ink2);}
+  .chapter-title{font-size:13px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--ink3);margin:30px 0 10px;}
+  .section-title{font-size:26px;font-weight:600;margin:56px 0 4px;padding-top:20px;border-top:2px solid var(--line);}
+  .lesson{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:8px;cursor:pointer;transition:box-shadow .15s, transform .15s;}
+  .lesson:hover{box-shadow:0 2px 10px rgba(0,0,0,.06);transform:translateY(-1px);}
+  .dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto;}
+  .lesson-body{flex:1;min-width:0;}
+  .lesson-title{font-size:15px;font-weight:600;margin:0 0 2px;}
+  .lesson-summary{font-size:12.5px;color:var(--ink2);margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .chev{color:var(--ink3);font-size:18px;}
+
+  #player{display:none;}
+  #player.open{display:block;}
+  #list.hidden{display:none;}
+  .back{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--ink2);background:none;border:none;cursor:pointer;padding:6px 0;margin-bottom:18px;}
+  .back:hover{color:var(--ink);}
+  .player-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:32px 24px;text-align:center;}
+  .p-eyebrow{font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+  .p-title{font-size:22px;font-weight:600;margin:0 0 8px;}
+  .p-detail{font-size:14px;color:var(--ink2);line-height:1.6;max-width:520px;margin:0 auto 28px;}
+
+  .circle-wrap{width:220px;height:220px;margin:0 auto 20px;display:flex;align-items:center;justify-content:center;position:relative;}
+  .ring{position:absolute;inset:0;border-radius:50%;border:1px solid var(--line);}
+  .circle{width:110px;height:110px;border-radius:50%;background:var(--accent);opacity:.85;transition:transform 1s linear;display:flex;align-items:center;justify-content:center;}
+  .circle-num{color:#fff;font-size:30px;font-weight:600;}
+  .phase-label{font-size:15px;font-weight:600;margin-bottom:4px;min-height:20px;}
+  .cycle-label{font-size:12px;color:var(--ink3);margin-bottom:24px;min-height:16px;}
+
+  .controls{display:flex;gap:10px;justify-content:center;margin-bottom:16px;}
+  button.ctrl{font-size:14px;font-weight:600;padding:10px 22px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;}
+  button.ctrl.primary{background:var(--ink);color:#fff;border-color:var(--ink);}
+  button.ctrl:disabled{opacity:.4;cursor:default;}
+
+  .stage-picker{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:22px;}
+  .stage-btn{font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink2);}
+  .stage-btn.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+  table.pattern{width:100%;border-collapse:collapse;font-size:13px;text-align:left;margin-top:8px;}
+  table.pattern th{color:var(--ink3);font-weight:600;padding:4px 0;border-bottom:1px solid var(--line);}
+  table.pattern td{padding:6px 0;border-top:1px solid #ecE7db;}
+  table.pattern td:first-child{font-weight:600;}
+  .cue{font-size:12.5px;color:var(--ink2);font-style:italic;margin-top:14px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Metodo Mike Maric</div>
+    <h1>Il Respiro</h1>
+    <div class="sub">21 lezioni + prevenzione mal di schiena — tocca una tecnica per allenarla</div>
+  </header>
+
+  <div id="list"></div>
+
+  <div id="player">
+    <button class="back" onclick="closePlayer()">&larr; Torna all'elenco</button>
+    <div class="player-card">
+      <div class="p-eyebrow" id="p-tag"></div>
+      <h2 class="p-title" id="p-title"></h2>
+      <p class="p-detail" id="p-detail"></p>
+
+      <div id="p-hasplayer">
+        <div class="circle-wrap">
+          <div class="ring"></div>
+          <div class="circle" id="circle"><span class="circle-num" id="circle-num">–</span></div>
+        </div>
+        <div class="phase-label" id="phase-label">Pronto</div>
+        <div class="cycle-label" id="cycle-label"></div>
+        <div class="controls">
+          <button class="ctrl primary" id="btn-play" onclick="togglePlay()">Avvia</button>
+          <button class="ctrl" id="btn-reset" onclick="resetPlayer()">Azzera</button>
+          <button class="ctrl" id="btn-voice" onclick="toggleVoice()">Voce: on</button>
+        </div>
+        <div class="stage-picker" id="stage-picker"></div>
+        <table class="pattern" id="pattern-table"></table>
+      </div>
+      <div class="cue" id="p-cue" style="display:none;"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const DATA = {"RESPIRO_CHAPTERS": [{"title": "Le fondamenta", "lessons": [{"id": "r1", "title": "Il nervo vago e la pressione sui dischi", "tag": "calma", "summary": "La base teorica: come il respiro regola il nervo vago e protegge la schiena.", "detail": "Il respiro regola il nervo vago e il battito cardiaco; imparare a controllarlo aiuta anche a gestire la pressione interna sui dischi intervertebrali, in ottica di prevenzione della lombalgia.", "pattern": null, "cue": null}, {"id": "r2", "title": "Respirazione diaframmatica da sdraiati", "tag": "calma", "summary": "Sdraiati, gambe piegate: impari a respirare col diaframma invece che col torace.", "detail": "Da sdraiati, con le gambe piegate (o in posizione fetale), impara a respirare attivando il diaframma piuttosto che il torace.", "pattern": {"stages": [{"label": "Diaframma disteso", "inhale": 4, "holdIn": 0, "exhale": 6, "holdOut": 0, "cycles": 8}]}, "cue": null}, {"id": "r3", "title": "Le tre zone del respiro", "tag": "calma", "summary": "La regola del 3: diaframma, polmoni, clavicole — tre atti per ciascuna zona.", "detail": "La regola del \"3\": diaframma, polmoni, clavicole. A parità di tempo, esegui tre atti respiratori per ciascuna delle tre zone.", "pattern": {"stages": [{"label": "Zona 1 — Diaframma", "inhale": 4, "holdIn": 0, "exhale": 4, "holdOut": 0, "cycles": 3}, {"label": "Zona 2 — Polmoni", "inhale": 4, "holdIn": 0, "exhale": 4, "holdOut": 0, "cycles": 3}, {"label": "Zona 3 — Clavicole", "inhale": 4, "holdIn": 0, "exhale": 4, "holdOut": 0, "cycles": 3}]}, "cue": null}]}, {"title": "Gestire ansia ed emozioni", "lessons": [{"id": "r4", "title": "Respirazione triangolare", "tag": "emozioni", "summary": "Allunghi progressivamente l’espirazione per placare il nervo vago: utile contro l’ansia da prestazione.", "detail": "Variare la lunghezza delle fasi allungando l'espirazione placa il nervo vago e distende il diaframma: 3 in–6 es, poi 4 in–8 es, poi 5 in–10 es, per due minuti a fase. Ottima contro l'ansia da prestazione.", "pattern": {"stages": [{"label": "3 in – 6 es", "inhale": 3, "holdIn": 0, "exhale": 6, "holdOut": 0, "cycles": 13}, {"label": "4 in – 8 es", "inhale": 4, "holdIn": 0, "exhale": 8, "holdOut": 0, "cycles": 10}, {"label": "5 in – 10 es", "inhale": 5, "holdIn": 0, "exhale": 10, "holdOut": 0, "cycles": 8}]}, "cue": null}, {"id": "r5", "title": "Prova cronometrata", "tag": "emozioni", "summary": "La stessa sequenza della lezione precedente, cronometrata, per verificarne la padronanza.", "detail": "Esegui la sequenza della respirazione triangolare cronometrata, per verificarne la padronanza.", "pattern": {"stages": [{"label": "3 in – 6 es", "inhale": 3, "holdIn": 0, "exhale": 6, "holdOut": 0, "cycles": 13}, {"label": "4 in – 8 es", "inhale": 4, "holdIn": 0, "exhale": 8, "holdOut": 0, "cycles": 10}, {"label": "5 in – 10 es", "inhale": 5, "holdIn": 0, "exhale": 10, "holdOut": 0, "cycles": 8}]}, "cue": null}, {"id": "r6", "title": "Tecnica per le emozioni", "tag": "emozioni", "summary": "Respirazione triangolare con pause per rallentare il battito e ancorarti a un comando positivo.", "detail": "Respirazione triangolare con pause: 3 in–3 es–3 di apnea (rallenta il battito); nello step successivo, 3 in–6 es–3 di apnea, con un ancoraggio mentale attraverso un comando positivo.", "pattern": {"stages": [{"label": "3 in – 3 es – 3 apnea", "inhale": 3, "holdIn": 0, "exhale": 3, "holdOut": 3, "cycles": 6}, {"label": "3 in – 6 es – 3 apnea", "inhale": 3, "holdIn": 0, "exhale": 6, "holdOut": 3, "cycles": 6}]}, "cue": null}]}, {"title": "Attivazione e concentrazione", "lessons": [{"id": "r7", "title": "Tecnica per attivarsi / risvegliarsi", "tag": "attivazione", "summary": "Ritmo che aumenta in inspirazione, per accendere corpo e mente prima dell’azione.", "detail": "3 in–3 es–3 di apnea, aumentando il ritmo in inspirazione.", "pattern": {"stages": [{"label": "3 in – 3 es – 3 apnea", "inhale": 3, "holdIn": 0, "exhale": 3, "holdOut": 3, "cycles": 10}]}, "cue": null}, {"id": "r8", "title": "Tecnica per la concentrazione (a quadrato)", "tag": "concentrazione", "summary": "Box breathing: quattro fasi uguali per abbassare la frequenza cardiaca e restare nel focus.", "detail": "Respirazione \"a box\": inspiro, apnea, espiro, apnea, ciascuna fase di 3–5 secondi. Diminuisce la frequenza cardiaca e mantiene il focus; si ripete per 8 cicli.", "pattern": {"stages": [{"label": "Box breathing", "inhale": 4, "holdIn": 4, "exhale": 4, "holdOut": 4, "cycles": 8}]}, "cue": null}, {"id": "r9", "title": "Respirazione circolare", "tag": "attivazione", "summary": "Iperventilazione controllata senza pause: abbassa la CO2 e aumenta l’ossigenazione. Pre-gara.", "detail": "Una forma di iperventilazione controllata (col naso o con la bocca, senza pause) che abbassa la CO2 e aumenta l'ossigenazione: utile pre-gara o per scaricare la tensione.", "pattern": {"stages": [{"label": "Respiro circolare, senza pause", "inhale": 2, "holdIn": 0, "exhale": 2, "holdOut": 0, "cycles": 20}]}, "cue": null}, {"id": "r10", "title": "Respirazione diamante", "tag": "concentrazione", "summary": "Allunghi progressivamente apnea ed espirazione, accorciando l’inspirazione: piena padronanza del respiro.", "detail": "In, apnea, es, apnea: si allungano progressivamente le fasi di apnea ed espirazione riducendo quella di inspirazione, per acquisire piena padronanza del respiro.", "pattern": {"stages": [{"label": "Livello 1", "inhale": 4, "holdIn": 1, "exhale": 4, "holdOut": 1, "cycles": 4}, {"label": "Livello 2", "inhale": 3, "holdIn": 2, "exhale": 5, "holdOut": 2, "cycles": 4}, {"label": "Livello 3", "inhale": 2, "holdIn": 3, "exhale": 6, "holdOut": 3, "cycles": 4}]}, "cue": null}]}, {"title": "Respiro e battito cardiaco", "lessons": [{"id": "r11", "title": "Coordinazione tra respiro e battito", "tag": "calma", "summary": "Percepisci il battito al polso e sincronizza il respiro: 3 e 6, poi 4 e 8, poi 5 e 10.", "detail": "Percependo il battito (tre dita sotto il pollice, braccio sinistro), inspira ascoltando 3 battiti ed espira ascoltandone 6; poi 4 e 8; poi 5 e 10; infine tre minuti in progressione.", "pattern": {"stages": [{"label": "3 battiti in – 6 es", "inhale": 3, "holdIn": 0, "exhale": 6, "holdOut": 0, "cycles": 7}, {"label": "4 battiti in – 8 es", "inhale": 4, "holdIn": 0, "exhale": 8, "holdOut": 0, "cycles": 5}, {"label": "5 battiti in – 10 es", "inhale": 5, "holdIn": 0, "exhale": 10, "holdOut": 0, "cycles": 4}]}, "cue": null}]}, {"title": "Le frazionature", "lessons": [{"id": "r12", "title": "Frazionata dell’inspirazione", "tag": "attivazione", "summary": "Inspirazione divisa in quattro step da 2 battiti: attiva corpo e mente.", "detail": "L'inspirazione si divide in quattro step: 2 battiti inspirando, 2 trattenendo, 2 inspirando, 2 trattenendo, poi si espira. Otto ripetizioni; tecnica di attivazione.", "pattern": {"stages": [{"label": "2–2–2–2, poi espiro", "inhale": 4, "holdIn": 0, "exhale": 4, "holdOut": 0, "cycles": 8}]}, "cue": "Frammenta l’inspirazione in blocchi di 2 battiti con micro-pause."}, {"id": "r13", "title": "Frazionata dell’espirazione", "tag": "calma", "summary": "Dopo un’inspirazione profonda, espirazione a step: favorisce la de-attivazione mentale.", "detail": "Dopo un'inspirazione profonda: 2 battiti espirando, 2 trattenendo, 2 espirando, 2 trattenendo. Otto ripetizioni; favorisce la de-attivazione mentale.", "pattern": {"stages": [{"label": "Inspiro pieno, poi 2–2–2–2", "inhale": 4, "holdIn": 0, "exhale": 4, "holdOut": 0, "cycles": 8}]}, "cue": "Frammenta l’espirazione in blocchi di 2 battiti con micro-pause."}, {"id": "r14", "title": "Frazionata completa", "tag": "concentrazione", "summary": "Frazionatura su inspirazione ed espirazione insieme, coordinata col battito: tecnica prestazionale.", "detail": "Frazionatura sia in inspirazione sia in espirazione, coordinata con il battito cardiaco, per almeno quattro ripetizioni; tecnica prestazionale.", "pattern": {"stages": [{"label": "Frazionata su entrambe le fasi", "inhale": 4, "holdIn": 0, "exhale": 4, "holdOut": 0, "cycles": 4}]}, "cue": "Entrambe le fasi frammentate in blocchi di 2 battiti."}, {"id": "r15", "title": "Le tre frazionature unite", "tag": "concentrazione", "summary": "In sequenza: inspirazione frazionata, espirazione frazionata, entrambe insieme, poi un atto completo.", "detail": "Si uniscono in sequenza: inspirazione frazionata, espirazione frazionata, inspirazione ed espirazione frazionate insieme, aggiungendo infine un atto respiratorio completo.", "pattern": {"stages": [{"label": "1. Inspirazione frazionata", "inhale": 4, "holdIn": 0, "exhale": 4, "holdOut": 0, "cycles": 2}, {"label": "2. Espirazione frazionata", "inhale": 4, "holdIn": 0, "exhale": 4, "holdOut": 0, "cycles": 2}, {"label": "3. Entrambe frazionate", "inhale": 4, "holdIn": 0, "exhale": 4, "holdOut": 0, "cycles": 2}, {"label": "4. Atto completo", "inhale": 4, "holdIn": 0, "exhale": 6, "holdOut": 0, "cycles": 2}]}, "cue": null}]}, {"title": "Narici, gestualità e differenze tra respiri", "lessons": [{"id": "r16", "title": "Il lavoro sulle narici", "tag": "calma", "summary": "Tapparsi una narice per calmarsi, o alternarle per \"stapparle\"; una tecnica diversa per ogni obiettivo.", "detail": "Tappa una narice per calmarti, usando la respirazione triangolare; oppure tappale in modo alternato per “stapparle”. Per caricarti: inspirazione ed espirazione rapide. Per radicarti: inspirazione rapida ed espirazione controllata. Per gestire lo stress: inspirazione ed espirazione lente (4–5 secondi). Per una decisione: inspirazione lenta ed espirazione rapida. Ad ogni tecnica puoi abbinare una gestualità.", "pattern": {"stages": [{"label": "Narice tappata, respiro lento", "inhale": 4, "holdIn": 0, "exhale": 6, "holdOut": 0, "cycles": 8}]}, "cue": null}, {"id": "r17", "title": "Respiro addominale e respiro diaframmatico", "tag": "calma", "summary": "Inspirazione attiva con espirazione passiva, e viceversa, con una micro-apnea in ogni fase.", "detail": "Dividi inspirazione ed espirazione in due momenti distinti: inspirazione attiva con espirazione passiva, e viceversa; in ogni fase inserisci una micro-apnea.", "pattern": {"stages": [{"label": "Attivo / passivo con micro-apnea", "inhale": 4, "holdIn": 1, "exhale": 4, "holdOut": 1, "cycles": 8}]}, "cue": null}, {"id": "r18", "title": "Attivo e passivo sul muscolo trasverso", "tag": "mobilita", "summary": "Espirazione attiva e inspirazione passiva: lavori sul trasverso e previeni la lombalgia.", "detail": "Espirazione attiva e inspirazione passiva per nove ripetizioni, lavorando sul muscolo trasverso e prevenendo la lombalgia; poi accelera il ritmo simulando situazioni di sforzo, per dieci ripetizioni, migliorando anche la digestione.", "pattern": {"stages": [{"label": "Espirazione attiva", "inhale": 4, "holdIn": 0, "exhale": 4, "holdOut": 0, "cycles": 9}, {"label": "Ritmo accelerato", "inhale": 3, "holdIn": 0, "exhale": 3, "holdOut": 0, "cycles": 10}]}, "cue": null}]}, {"title": "Mobilità e postura nel respiro", "lessons": [{"id": "r19", "title": "Mobilità del bacino nel respiro", "tag": "mobilita", "summary": "Ginocchia al petto: si allontanano in inspirazione, tornano verso la pancia in espirazione.", "detail": "Da sdraiato con le gambe raccolte al petto: a ogni inspirazione allontana le ginocchia, a ogni espirazione riportale verso la pancia. Variante con le braccia parallele al terreno dietro la testa. In quadrupedia: inspirazione in posizione \"mucca\", espirazione in posizione \"gatto\".", "pattern": {"stages": [{"label": "Ginocchia / mucca-gatto", "inhale": 4, "holdIn": 0, "exhale": 4, "holdOut": 0, "cycles": 8}]}, "cue": "Segui il movimento con il respiro, senza forzare il ritmo."}, {"id": "r20", "title": "Sequenza in piedi", "tag": "mobilita", "summary": "Retroversione del bacino, mani a preghiera, gambe in scarico: una sequenza fluida da eseguire in piedi.", "detail": "Retroversione del bacino stringendo i glutei; mani a preghiera sotto il mento con i gomiti che si aprono verso l'alto in espirazione; gambe in scarico con espirazione in allungamento verso il basso, apnea in risalita, poi respiro in posizione eretta.", "pattern": {"stages": [{"label": "Sequenza in piedi", "inhale": 4, "holdIn": 0, "exhale": 6, "holdOut": 2, "cycles": 6}]}, "cue": null}, {"id": "r21", "title": "Apertura e chiusura della gabbia toracica", "tag": "mobilita", "summary": "Apri i gomiti in inspirazione, chiudi con i pugni sotto il mento in espirazione. Tre livelli progressivi.", "detail": "Inspira aprendo i gomiti ed espira chiudendo la gabbia toracica con i pugni sotto il mento; al livello successivo premi con le mani sul costato in espirazione, allargando in inspirazione; al terzo livello, mani incrociate dietro la schiena: tirale su in inspirazione (che inarca la schiena) e torna alla posizione iniziale in espirazione.", "pattern": {"stages": [{"label": "Livello 1 — Gomiti", "inhale": 4, "holdIn": 0, "exhale": 4, "holdOut": 0, "cycles": 4}, {"label": "Livello 2 — Costato", "inhale": 4, "holdIn": 0, "exhale": 4, "holdOut": 0, "cycles": 4}, {"label": "Livello 3 — Mani dietro la schiena", "inhale": 4, "holdIn": 0, "exhale": 4, "holdOut": 0, "cycles": 4}]}, "cue": null}]}], "SCHIENA_CHAPTERS": [{"title": "Il lavoro sul muscolo trasverso", "lessons": [{"id": "sA", "title": "Posizione del corpo e del bacino", "tag": "schiena", "summary": "Retroversione e antiversione del bacino, fermandoti a metà — come due bicchieri in equilibrio.", "detail": "Piedi ancorati, gambe piegate, spalle aperte, palmi verso l'alto, collo perpendicolare al soffitto (volendo con un supporto sotto la nuca). Ripeti cinque volte il movimento di retroversione e antiversione del bacino, fermandoti a metà strada — come se dovessi appoggiare due bicchieri d'acqua in equilibrio. Un asciugamano arrotolato sotto la zona lombare aiuta a ritrovare la curva fisiologica.", "pattern": {"stages": [{"label": "Retro / antiversione", "inhale": 4, "holdIn": 0, "exhale": 4, "holdOut": 0, "cycles": 5}]}, "cue": null}, {"id": "sB", "title": "Individuare il muscolo trasverso", "tag": "schiena", "summary": "Mani sulle spine iliache: percepisci il pavimento addominale che si irrigidisce.", "detail": "Porta le mani sulle spine iliache superiori, spostale di 3–4 cm verso l'ombelico e scendi di 2 cm verso il pube; inspirando ed espirando percepisci sotto le mani un pavimento addominale che si irrigidisce.", "pattern": {"stages": [{"label": "Palpazione del trasverso", "inhale": 4, "holdIn": 0, "exhale": 4, "holdOut": 0, "cycles": 6}]}, "cue": null}, {"id": "sC", "title": "Potenziare il muscolo trasverso", "tag": "schiena", "summary": "Inspiro, espiro, poi pausa di 5 secondi; al livello successivo il respiro diventa toracico.", "detail": "Mani sulle spine iliache: inspiro, espiro, poi pausa di 5 secondi. Al livello successivo, trattieni il trasverso durante inspirazione ed espirazione, ma il respiro diventa toracico.", "pattern": {"stages": [{"label": "Contrazione + pausa 5s", "inhale": 4, "holdIn": 0, "exhale": 4, "holdOut": 5, "cycles": 6}]}, "cue": null}, {"id": "sD", "title": "Movimento della gamba in appoggio", "tag": "schiena", "summary": "Una gamba a 90°: inspiri abbassandola, espiri riportandola su. Poi entrambe, alternate e simultanee.", "detail": "Bacino in posizione neutra, una gamba a terra e l'altra a 90 gradi con la punta verso l'esterno: inspira abbassando la gamba, espira riportandola a 90 gradi. Nella sequenza successiva entrambe le gambe restano a 90 gradi e ne muovi una sola; nella terza, le muovi entrambe in modo alternato e simultaneo.", "pattern": {"stages": [{"label": "Gamba a 90°", "inhale": 4, "holdIn": 0, "exhale": 4, "holdOut": 0, "cycles": 9}]}, "cue": null}, {"id": "sE", "title": "Rotazione del busto", "tag": "schiena", "summary": "Gambe a 90°: inspiri ruotandole lateralmente, espiri tornando al centro.", "detail": "Gambe a 90 gradi: inspira ruotando le gambe lateralmente, espira tornando alla posizione iniziale (un'apertura contenuta è già sufficiente). Variante da seduto: gambe divaricate, mani sul petto; inspira ruotando il busto verso sinistra ed espira tornando al centro, evitando la retroversione. Eseguibile anche in piedi.", "pattern": {"stages": [{"label": "Rotazione controllata", "inhale": 4, "holdIn": 0, "exhale": 4, "holdOut": 0, "cycles": 8}]}, "cue": null}]}, {"title": "Collo", "lessons": [{"id": "c1", "title": "Mento verso la colonna", "tag": "schiena", "summary": "Una mano sul mento: inspiri, poi espirando schiacci il mento verso la colonna.", "detail": "Una mano sul mento: inspirando e poi espirando, schiaccia il mento verso la parte posteriore della colonna.", "pattern": {"stages": [{"label": "Mento alla colonna", "inhale": 4, "holdIn": 0, "exhale": 4, "holdOut": 0, "cycles": 6}]}, "cue": null}, {"id": "c2", "title": "Retropulsione con trazione", "tag": "schiena", "summary": "Mani su mento e collo: in espirazione, retropulsione del mento con trazione verso l’alto.", "detail": "Una mano sul mento, l’altra sul collo: in espirazione esegui la retropulsione del mento con trazione verso l’alto.", "pattern": {"stages": [{"label": "Retropulsione", "inhale": 4, "holdIn": 0, "exhale": 4, "holdOut": 0, "cycles": 6}]}, "cue": null}, {"id": "c3", "title": "Trapezi", "tag": "schiena", "summary": "Mani sui trapezi: retropulsione del mento senza aiuto delle mani.", "detail": "Mani sui muscoli trapezi del collo: retropulsione del mento senza l’aiuto delle mani e anteposizione del trapezio.", "pattern": {"stages": [{"label": "Trapezi attivi", "inhale": 4, "holdIn": 0, "exhale": 4, "holdOut": 0, "cycles": 6}]}, "cue": null}, {"id": "c4", "title": "Trazione delle dita", "tag": "schiena", "summary": "Mani dietro il collo: in espirazione, trazione in avanti con le dita.", "detail": "Mani dietro il collo: inspirazione normale, poi in espirazione trazione in avanti con le dita.", "pattern": {"stages": [{"label": "Trazione in avanti", "inhale": 4, "holdIn": 0, "exhale": 4, "holdOut": 0, "cycles": 6}]}, "cue": null}]}, {"title": "Schiena", "lessons": [{"id": "b1", "title": "Arrotolamento della colonna", "tag": "schiena", "summary": "Da sdraiato o seduto: arrotoli e srotoli la colonna seguendo il respiro, fino alla posizione della sfinge.", "detail": "Da sdraiato, inspira a bacino neutro ed espira in retroversione; da seduto sui talloni, inspira ed espira arrotolando la colonna fino alla posizione della sfinge, poi porta il respiro in fondo alla schiena e srotola fino alla posizione iniziale. Da seduto: inspira, espira e arrotola verso il basso, respira per dieci atti, poi srotola.", "pattern": {"stages": [{"label": "Arrotola / srotola", "inhale": 4, "holdIn": 0, "exhale": 4, "holdOut": 0, "cycles": 10}]}, "cue": null}, {"id": "b2", "title": "Riacquisire la curva naturale", "tag": "schiena", "summary": "Da sdraiato con cuscino sotto le lombari: quindici respiri per ritrovare la curva naturale della colonna.", "detail": "Da sdraiato con un cuscino sotto le lombari, inspira ed espira per quindici ripetizioni, riacquisendo la posizione naturale della colonna. A pancia in giù, mani all'altezza delle orecchie e piedi uniti: fai forza sugli avambracci per sollevare le spalle, mantenendo morbide zona lombare e glutei. Variante con palla: zona lombare appoggiata sulla palla, inspira arrotondando e aprendo la zona lombare, espira riportando in alto.", "pattern": {"stages": [{"label": "Curva naturale", "inhale": 4, "holdIn": 0, "exhale": 4, "holdOut": 0, "cycles": 15}]}, "cue": null}]}], "ACCENTS": {"calma": "oklch(58% 0.09 220)", "attivazione": "oklch(64% 0.13 55)", "emozioni": "oklch(60% 0.11 22)", "concentrazione": "oklch(53% 0.10 292)", "mobilita": "oklch(58% 0.09 150)", "schiena": "oklch(55% 0.08 250)"}};
+const ACCENTS = DATA.ACCENTS;
+
+function chapterListHTML(chapters, sectionLabel){
+  let html = '';
+  if (sectionLabel) html += '<div class="section-title">' + sectionLabel + '</div>';
+  chapters.forEach(ch => {
+    html += '<div class="chapter-title">' + ch.title + '</div>';
+    ch.lessons.forEach(l => {
+      const color = ACCENTS[l.tag] || ACCENTS.calma;
+      html += '<div class="lesson" onclick="openPlayer(\'' + l.id + '\')">' +
+        '<span class="dot" style="background:' + color + '"></span>' +
+        '<div class="lesson-body"><p class="lesson-title">' + l.title + '</p>' +
+        '<p class="lesson-summary">' + l.summary + '</p></div>' +
+        '<span class="chev">&rsaquo;</span></div>';
+    });
+  });
+  return html;
+}
+
+function buildList(){
+  const el = document.getElementById('list');
+  el.innerHTML = chapterListHTML(DATA.RESPIRO_CHAPTERS, null) +
+                  chapterListHTML(DATA.SCHIENA_CHAPTERS, 'Prevenzione mal di schiena');
+}
+buildList();
+
+function findLesson(id){
+  const all = DATA.RESPIRO_CHAPTERS.concat(DATA.SCHIENA_CHAPTERS)
+    .flatMap(c => c.lessons);
+  return all.find(l => l.id === id);
+}
+
+const TAG_LABEL = {
+  calma:'Calma', attivazione:'Attivazione', emozioni:'Emozioni',
+  concentrazione:'Concentrazione', mobilita:'Mobilità', schiena:'Schiena'
+};
+
+let running = false;
+let currentPattern = null;
+let currentStage = 0;
+let seq = [];          // flattened list of {phase, seconds, cycle, cycles} for ONE stage only
+let seqPos = 0;
+let stepStartMs = 0;   // performance.now() timestamp when current step began
+let pauseRemainMs = 0; // remaining ms in current step, saved on pause
+let pollHandle = null;
+let lastSpokenPhase = null;
+let voiceOn = true;
+
+function buildStageSequence(stage){
+  const out = [];
+  for (let c = 1; c <= stage.cycles; c++){
+    if (stage.inhale)  out.push({label:stage.label, phase:'Inspira',   seconds: stage.inhale,  cycle:c, cycles:stage.cycles});
+    if (stage.holdIn)  out.push({label:stage.label, phase:'Trattieni', seconds: stage.holdIn,  cycle:c, cycles:stage.cycles});
+    if (stage.exhale)  out.push({label:stage.label, phase:'Espira',    seconds: stage.exhale,  cycle:c, cycles:stage.cycles});
+    if (stage.holdOut) out.push({label:stage.label, phase:'Trattieni', seconds: stage.holdOut, cycle:c, cycles:stage.cycles});
+  }
+  return out;
+}
+
+function selectStage(idx){
+  currentStage = idx;
+  seq = buildStageSequence(currentPattern.stages[idx]);
+  renderStagePicker();
+  resetPlayer();
+}
+
+function renderStagePicker(){
+  const picker = document.getElementById('stage-picker');
+  if (!currentPattern || currentPattern.stages.length < 2){
+    picker.innerHTML = '';
+    return;
+  }
+  picker.innerHTML = currentPattern.stages.map((st, i) =>
+    '<button class="stage-btn' + (i === currentStage ? ' active' : '') + '" onclick="selectStage(' + i + ')">' + st.label + '</button>'
+  ).join('');
+}
+
+function speak(text){
+  if (!voiceOn || !('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'it-IT';
+    u.rate = 1;
+    window.speechSynthesis.speak(u);
+  } catch (e) { /* speech not available, timer keeps running regardless */ }
+}
+
+function toggleVoice(){
+  voiceOn = !voiceOn;
+  document.getElementById('btn-voice').textContent = voiceOn ? 'Voce: on' : 'Voce: off';
+  if (!voiceOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
+// Real-clock poll: recomputes remaining time from an absolute timestamp
+// every 100ms, so display always reflects true elapsed seconds — no
+// cumulative drift even if a tick fires late or the tab is throttled.
+function poll(){
+  if (!running) return;
+  const step = seq[seqPos];
+  if (!step){ finishSequence(); return; }
+  const durationMs = step.seconds * 1000;
+  const elapsed = performance.now() - stepStartMs;
+  const remaining = durationMs - elapsed;
+
+  if (remaining <= 0){
+    seqPos++;
+    if (seqPos >= seq.length){ finishSequence(); return; }
+    beginStep();
+    return; // beginStep re-renders immediately; next poll picks up from there
+  }
+
+  const secondsShown = Math.ceil(remaining / 1000);
+  document.getElementById('circle-num').textContent = secondsShown;
+}
+
+function beginStep(){
+  const step = seq[seqPos];
+  if (!step){ finishSequence(); return; }
+  stepStartMs = performance.now();
+  document.getElementById('phase-label').textContent = step.phase;
+  document.getElementById('cycle-label').textContent = step.label + ' · ciclo ' + step.cycle + '/' + step.cycles;
+  document.getElementById('circle-num').textContent = step.seconds;
+
+  const circle = document.getElementById('circle');
+  circle.style.transitionDuration = step.seconds + 's';
+  if (step.phase === 'Inspira') circle.style.transform = 'scale(1.6)';
+  else if (step.phase === 'Espira') circle.style.transform = 'scale(1)';
+
+  if (step.phase !== lastSpokenPhase){
+    speak(step.phase);
+    lastSpokenPhase = step.phase;
+  }
+}
+
+function openPlayer(id){
+  const l = findLesson(id);
+  if (!l) return;
+  const color = ACCENTS[l.tag] || ACCENTS.calma;
+  document.getElementById('p-tag').textContent = TAG_LABEL[l.tag] || l.tag;
+  document.getElementById('p-tag').style.color = color;
+  document.getElementById('p-title').textContent = l.title;
+  document.getElementById('p-detail').textContent = l.detail;
+  document.getElementById('circle').style.background = color;
+
+  const cueEl = document.getElementById('p-cue');
+  if (l.cue){ cueEl.style.display='block'; cueEl.textContent = l.cue; } else { cueEl.style.display='none'; }
+
+  const hasPattern = document.getElementById('p-hasplayer');
+  if (l.pattern){
+    hasPattern.style.display = 'block';
+    currentPattern = l.pattern;
+    currentStage = 0;
+    seq = buildStageSequence(l.pattern.stages[0]);
+    renderStagePicker();
+    const tbl = document.getElementById('pattern-table');
+    let rows = '<tr><th>Fase</th><th>Schema</th></tr>';
+    l.pattern.stages.forEach(st => {
+      const parts = [];
+      if (st.inhale) parts.push('In ' + st.inhale + 's');
+      if (st.holdIn) parts.push('Trattieni ' + st.holdIn + 's');
+      if (st.exhale) parts.push('Es ' + st.exhale + 's');
+      if (st.holdOut) parts.push('Trattieni ' + st.holdOut + 's');
+      rows += '<tr><td>' + st.label + '</td><td>' + parts.join(' · ') + ' · ' + st.cycles + ' cicli</td></tr>';
+    });
+    tbl.innerHTML = rows;
+  } else {
+    hasPattern.style.display = 'none';
+    currentPattern = null;
+    seq = [];
+    document.getElementById('stage-picker').innerHTML = '';
+  }
+
+  resetPlayer();
+  document.getElementById('list').classList.add('hidden');
+  document.getElementById('player').classList.add('open');
+  window.scrollTo(0,0);
+}
+
+function closePlayer(){
+  pausePlayer();
+  running = false;
+  pauseRemainMs = 0;
+  document.getElementById('player').classList.remove('open');
+  document.getElementById('list').classList.remove('hidden');
+}
+
+function resetPlayer(){
+  pausePlayer();
+  seqPos = 0;
+  pauseRemainMs = 0;
+  lastSpokenPhase = null;
+  document.getElementById('circle').style.transitionDuration = '1s';
+  document.getElementById('circle').style.transform = 'scale(1)';
+  document.getElementById('circle-num').textContent = seq.length ? seq[0].seconds : '–';
+  document.getElementById('phase-label').textContent = 'Pronto';
+  document.getElementById('cycle-label').textContent = seq.length ? (seq[0].cycles + ' cicli') : '';
+  document.getElementById('btn-play').textContent = 'Avvia';
+  document.getElementById('btn-play').disabled = seq.length === 0;
+}
+
+function togglePlay(){
+  if (running) pausePlayer(); else startPlayer();
+}
+
+function startPlayer(){
+  if (!seq.length) return;
+  running = true;
+  document.getElementById('btn-play').textContent = 'Pausa';
+  if (seqPos >= seq.length) seqPos = 0;
+  if (pauseRemainMs > 0){
+    // resume mid-step: shift the step's start time back so remaining time is preserved
+    const step = seq[seqPos];
+    stepStartMs = performance.now() - (step.seconds * 1000 - pauseRemainMs);
+    pauseRemainMs = 0;
+  } else {
+    beginStep();
+  }
+  pollHandle = setInterval(poll, 100);
+  poll();
+}
+
+function pausePlayer(){
+  running = false;
+  if (pollHandle) clearInterval(pollHandle);
+  pollHandle = null;
+  const step = seq[seqPos];
+  if (step){
+    const elapsed = performance.now() - stepStartMs;
+    pauseRemainMs = Math.max(0, step.seconds * 1000 - elapsed);
+  }
+  document.getElementById('btn-play').textContent = 'Riprendi';
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
+function finishSequence(){
+  running = false;
+  if (pollHandle) clearInterval(pollHandle);
+  pollHandle = null;
+  const hasNext = currentPattern && currentStage < currentPattern.stages.length - 1;
+  document.getElementById('phase-label').textContent = 'Completato';
+  document.getElementById('cycle-label').textContent = hasNext ? 'Fase terminata — scegli la successiva sopra' : 'Fase terminata';
+  document.getElementById('btn-play').textContent = 'Rivedi';
+  document.getElementById('circle-num').textContent = '✓';
+  seqPos = 0;
+  pauseRemainMs = 0;
+  lastSpokenPhase = null;
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+</script>
+</body>
+</html>
